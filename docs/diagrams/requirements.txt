@@ -1,0 +1,2 @@
+schemdraw==0.23
+matplotlib==3.11.2

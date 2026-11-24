@@ -1,0 +1,55 @@
+@startuml power-ground
+!include style.iuml
+title Питание и земля
+
+package "Питание датчиков ZJ (±15 В)" #FFEBEE {
+  rectangle "<b>БП-A</b>\n15 В, изолированный" as A #FFCDD2
+  rectangle "<b>БП-B</b>\n15 В, изолированный" as B #FFCDD2
+  card "<b>+15 В</b>" as V15P #EF9A9A
+  card "<b>COM</b>\n0 В датчиков" as COM #CFD8DC
+  card "<b>−15 В</b>" as V15N #90CAF9
+  rectangle "<b>ZJ1, ZJ2</b>\nпитание датчиков\n(распиновка — по паспорту)" as ZJ #FFE0B2
+}
+
+package "Питание измерительной части (5 В / 3,3 В)" #E3F2FD {
+  rectangle "<b>БП 5 В</b>\nне менее 1 А" as P5 #FFCDD2
+  card "<b>+5 В</b>" as V5 #FFCC80
+  rectangle "<b>ESP32-S3 DevKit</b>\nвывод 5V" as ESP #BBDEFB
+  rectangle "<b>U1, U2 (LM393)</b>\nвыв. 8 — VCC\n+ C7, C8 100 нФ" as LM #FFF9C4
+  card "<b>+3,3 В</b>\nLDO платы ESP32" as V33 #FFF59D
+  rectangle "<b>Подтяжки</b>\nR13–R16 — выходы LM393\nR21 — 1-Wire" as PU #FFF9C4
+  rectangle "<b>DS18B20 × 2</b>\nVDD + C9 100 нФ" as DS #FFE0B2
+}
+
+card "<b>GND — одна общая точка на плате формирования</b>\n\nСюда сходятся:\n• COM датчиков ZJ\n• (−) БП 5 В\n• GND ESP32\n• выв. 4 U1, U2\n• GND DS18B20\n• экраны кабелей ZJ (только с этой стороны)" as GND #CFD8DC
+
+rectangle "<b>Raspberry Pi</b>\nсвой штатный БП.\nС ESP32 и датчиками\nпроводами <b>не</b> соединён" as PI #C8E6C9
+
+A --> V15P : (+)
+A --> COM : (−)
+B --> COM : (+)
+B --> V15N : (−)
+V15P --> ZJ
+COM --> ZJ
+V15N --> ZJ
+A -[hidden]right- B
+V15P -[hidden]right- COM
+COM -[hidden]right- V15N
+
+P5 --> V5 : (+)
+V5 --> ESP
+V5 --> LM
+ESP --> V33
+V33 --> PU
+V33 --> DS
+
+COM --> GND : перемычка
+P5 --> GND : (−)
+
+note right of GND
+  Схема <b>без гальванической развязки</b>:
+  земля датчиков = земля ESP32.
+  При прошивке по USB к ней же
+  подключается земля ПК.
+end note
+@enduml

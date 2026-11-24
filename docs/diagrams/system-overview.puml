@@ -1,0 +1,39 @@
+@startuml system-overview
+!include style.iuml
+title COREWind DAQ — структурная схема
+
+package "Стенд" #FFF8E1 {
+  rectangle "<b>ZJ1</b>\nZJ-2000AF\nмомент + обороты" as ZJ1 #FFE0B2
+  rectangle "<b>ZJ2</b>\nZJ-2000AF\nмомент + обороты" as ZJ2 #FFE0B2
+  rectangle "<b>DS18B20 × 2</b>\ntemp_1, temp_2" as TEMP #FFE0B2
+}
+
+package "Питание" #FFEBEE {
+  rectangle "<b>БП-A + БП-B</b>\n2 × 15 В, изолированные\n+15 / COM / −15 В" as PSU15 #FFCDD2
+  rectangle "<b>БП 5 В</b>\nдля ESP32" as PSU5 #FFCDD2
+  rectangle "<b>БП Raspberry Pi</b>\nштатный" as PSUPI #FFCDD2
+}
+
+rectangle "<b>Плата формирования</b>\nU1, U2 — LM393\n4 канала: делитель +\nкомпаратор с гистерезисом" as COND #FFF9C4
+rectangle "<b>ESP32-S3 N16R8</b>\nPCNT × 4, 1-Wire\nWi-Fi клиент\nбуфер записей в RAM" as ESP #BBDEFB
+rectangle "<b>Raspberry Pi</b>\nWi-Fi точка доступа\nсервер + веб-интерфейс\nmicroSD: SQLite + CSV" as PI #C8E6C9
+rectangle "<b>ПК / телефон</b>\nбраузер" as USER #ECEFF1
+
+PSU15 --> ZJ1 : ±15 В
+PSU15 --> ZJ2 : ±15 В
+ZJ1 --> COND : Torque, Speed\n~12 В (?)
+ZJ2 --> COND : Torque, Speed\n~12 В (?)
+COND --> ESP : CH1–CH4\n0 / 3,3 В\nGPIO4–7
+TEMP --> ESP : 1-Wire\nGPIO10
+PSU5 --> ESP : 5 В
+ESP ..> PI : Wi-Fi\nзаписи → / ← ACK
+PSUPI --> PI : 5 В
+USER ..> PI : Wi-Fi
+
+legend right
+  <b>Линии</b>
+  сплошная — провод
+  пунктир — Wi-Fi, гальванической связи нет
+  <b>(?)</b> — не подтверждено измерением
+endlegend
+@enduml

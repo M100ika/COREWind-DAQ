@@ -23,6 +23,10 @@ tests/              Simulator and automated tests
 .github/workflows/  Continuous integration
 ```
 
+## Documentation
+
+- [Hardware: wiring, power, signal conditioning, ESP32-S3 pinout](docs/hardware.md) (Russian; draft, not verified on hardware)
+
 ## Status
 
 Specification initialized. Firmware, server, GUI and hardware tests are **not yet implemented or verified**. Do not interpret illustrations or example readings as validated measurements.

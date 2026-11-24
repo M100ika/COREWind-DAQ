@@ -1,0 +1,37 @@
+' Shared visual style for COREWind DAQ PlantUML diagrams.
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "DejaVu Sans"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam roundCorner 10
+skinparam nodesep 40
+skinparam ranksep 50
+skinparam titleFontSize 17
+skinparam titleFontStyle bold
+skinparam ArrowColor #37474F
+skinparam ArrowFontSize 11
+skinparam ArrowFontColor #263238
+skinparam ArrowThickness 1.4
+skinparam rectangle {
+  BorderColor #546E7A
+  FontColor #212121
+}
+skinparam card {
+  BorderColor #546E7A
+  FontColor #212121
+}
+skinparam package {
+  BorderColor #90A4AE
+  FontColor #455A64
+  FontStyle bold
+}
+skinparam legend {
+  BackgroundColor #FAFAFA
+  BorderColor #B0BEC5
+  FontSize 11
+}
+skinparam note {
+  BackgroundColor #FFFDE7
+  BorderColor #FBC02D
+  FontSize 11
+}
