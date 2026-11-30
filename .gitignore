@@ -1,0 +1,16 @@
+# PlatformIO
+firmware/.pio/
+firmware/.vscode/
+.pio/
+
+# Secrets (copy firmware/include/secrets.example.h -> secrets.h)
+firmware/include/secrets.h
+*.env
+.env*
+
+# Python / editors / OS
+__pycache__/
+*.pyc
+.venv/
+.idea/
+.DS_Store

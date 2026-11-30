@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COREWind DAQ</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand">COREWind DAQ</div>
+  <div class="pills">
+    <span id="pill-link" class="pill">Подключение…</span>
+    <span id="pill-rec" class="pill">Ожидание</span>
+    <span id="pill-sd" class="pill">SD</span>
+  </div>
+</header>
+<p id="banner" class="banner" hidden></p>
+<nav class="tabs" role="tablist">
+  <button data-tab="dash" class="active">Панель</button>
+  <button data-tab="exp">Эксперимент</button>
+  <button data-tab="cal">Калибровка</button>
+  <button data-tab="arch">Архив</button>
+  <button data-tab="diag">Диагностика</button>
+</nav>
+<main>
+  <section id="tab-dash" class="tab active">
+    <div class="grid">
+      <article class="card">
+        <h2>ZJ1 <span class="tag">· вход редуктора</span></h2>
+        <dl class="kv">
+          <div><dt>Частота момента</dt><dd id="v-ft1"></dd></div>
+          <div><dt>Момент</dt><dd id="v-tq1"></dd></div>
+          <div><dt>Обороты</dt><dd id="v-rpm1"></dd></div>
+          <div><dt>Мощность</dt><dd id="v-p1"></dd></div>
+          <div><dt>Импульсы скорости</dt><dd id="v-fs1"></dd></div>
+        </dl>
+      </article>
+      <article class="card">
+        <h2>ZJ2 <span class="tag">· выход редуктора</span></h2>
+        <dl class="kv">
+          <div><dt>Частота момента</dt><dd id="v-ft2"></dd></div>
+          <div><dt>Момент</dt><dd id="v-tq2"></dd></div>
+          <div><dt>Обороты</dt><dd id="v-rpm2"></dd></div>
+          <div><dt>Мощность</dt><dd id="v-p2"></dd></div>
+          <div><dt>Импульсы скорости</dt><dd id="v-fs2"></dd></div>
+        </dl>
+      </article>
+      <article class="card">
+        <h2>Температура и КПД</h2>
+        <dl class="kv">
+          <div><dt>Температура 1</dt><dd id="v-t1"></dd></div>
+          <div><dt>Температура 2</dt><dd id="v-t2"></dd></div>
+          <div><dt>КПД (мгновенный)</dt><dd id="v-eff"></dd></div>
+        </dl>
+        <p class="note">КПД = P<sub>вых</sub> / P<sub>вх</sub> · 100 %, только при действующей калибровке обоих датчиков. Установившийся режим оценивает оператор.</p>
+      </article>
+    </div>
+    <div class="charts">
+      <figure class="chart">
+        <figcaption><span>Частота момента, Гц</span><span class="legend"><span><i style="background:var(--s1)"></i>ZJ1</span><span><i style="background:var(--s2)"></i>ZJ2</span></span></figcaption>
+        <canvas id="ch-freq"></canvas>
+      </figure>
+      <figure class="chart">
+        <figcaption><span>Обороты, об/мин</span><span class="legend"><span><i style="background:var(--s1)"></i>ZJ1</span><span><i style="background:var(--s2)"></i>ZJ2</span></span></figcaption>
+        <canvas id="ch-rpm"></canvas>
+      </figure>
+      <figure class="chart">
+        <figcaption><span>Температура, °C</span><span class="legend"><span><i style="background:var(--s1)"></i>T1</span><span><i style="background:var(--s2)"></i>T2</span></span></figcaption>
+        <canvas id="ch-temp"></canvas>
+      </figure>
+    </div>
+    <p class="meta" id="dash-meta">—</p>
+  </section>
+
+  <section id="tab-exp" class="tab">
+    <div class="auth" data-auth></div>
+    <article class="card" id="exp-idle">
+      <h2>Новая сессия записи</h2>
+      <p class="note">Выберите редуктор (строка) и режим (столбец).</p>
+      <div class="matrix" id="matrix"></div>
+      <label for="exp-op">Оператор</label>
+      <input id="exp-op" maxlength="39" autocomplete="name">
+      <label for="exp-notes">Примечание</label>
+      <textarea id="exp-notes" maxlength="199"></textarea>
+      <div class="actions">
+        <button class="btn primary" id="btn-start">Начать запись</button>
+        <span class="note" id="exp-sel">Редуктор и режим не выбраны</span>
+      </div>
+    </article>
+    <article class="card" id="exp-active" hidden>
+      <h2>Идёт запись</h2>
+      <dl class="kv" id="exp-info"></dl>
+      <label for="exp-note">Заметка в журнал сессии</label>
+      <div class="row">
+        <input id="exp-note" maxlength="199">
+        <button class="btn inline" id="btn-note">Добавить</button>
+      </div>
+      <div class="actions">
+        <button class="btn danger" id="btn-stop">Остановить запись</button>
+      </div>
+    </article>
+  </section>
+
+  <section id="tab-cal" class="tab">
+    <div class="auth" data-auth></div>
+    <p class="warnbox">Зависимость частота → момент неизвестна до калибровки. Без действующей калибровки момент, мощность и КПД не вычисляются. Модель: M = K · (f − f0).</p>
+    <div class="grid" id="cal-cards"></div>
+    <article class="card" style="margin-top:12px">
+      <h2>Расчёт K по грузу на рычаге</h2>
+      <p class="note">M = m · 9,80665 · L (сила перпендикулярна рычагу), K = M / (f1 − f0). Испытание выполняет ответственное лицо на остановленном стенде.</p>
+      <div class="row">
+        <div><label for="la-sensor">Датчик</label><select id="la-sensor"><option value="1">ZJ1</option><option value="2">ZJ2</option></select></div>
+        <div><label for="la-m">Масса груза, кг</label><input id="la-m" type="number" step="any" min="0"></div>
+        <div><label for="la-l">Плечо, м</label><input id="la-l" type="number" step="any" min="0"></div>
+      </div>
+      <div class="row">
+        <div><label for="la-f0">f0 без груза, Гц</label><input id="la-f0" type="number" step="any"></div>
+        <button class="btn inline" data-avg="la-f0">Текущая (10 с)</button>
+        <div><label for="la-f1">f1 с грузом, Гц</label><input id="la-f1" type="number" step="any"></div>
+        <button class="btn inline" data-avg="la-f1">Текущая (10 с)</button>
+      </div>
+      <p class="note" id="la-out">—</p>
+      <div class="actions"><button class="btn" id="la-apply">Подставить в форму датчика</button></div>
+    </article>
+  </section>
+
+  <section id="tab-arch" class="tab">
+    <article class="card">
+      <div class="actions" style="margin-top:0">
+        <h2 style="margin:0;flex:1">Сессии на SD-карте</h2>
+        <button class="btn inline" id="btn-arch">Обновить</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Сессия</th><th>Ред.</th><th>Реж.</th><th>Начало</th><th class="r">Размер</th><th>Файлы</th></tr></thead>
+          <tbody id="arch-body"><tr><td colspan="6" class="note">Нажмите «Обновить»</td></tr></tbody>
+        </table>
+      </div>
+      <p class="note">CSV — одна строка на окно ~1 с: сырые счёты и частоты, статусы, температуры и вычисленные величины (пустая ячейка = недостоверно). Повтор строки после сбоя SD распознаётся по паре boot_id + seq. Оператор, примечание и калибровки — в метаданных сессии.</p>
+    </article>
+  </section>
+
+  <section id="tab-diag" class="tab">
+    <div class="auth" data-auth></div>
+    <div class="diag-grid" id="diag"></div>
+    <article class="card" style="margin-top:12px">
+      <h2>Назначение датчиков DS18B20</h2>
+      <p class="note">Каждый щуп определяется 64-битным ROM-адресом. Нагрейте один щуп рукой, чтобы опознать его.</p>
+      <div class="row">
+        <div><label for="tm-1">Температура 1</label><select id="tm-1"></select></div>
+        <div><label for="tm-2">Температура 2</label><select id="tm-2"></select></div>
+        <button class="btn inline" id="btn-tmap">Сохранить</button>
+      </div>
+    </article>
+    <article class="card" style="margin-top:12px">
+      <h2>Часы устройства</h2>
+      <p class="note">У ESP32 нет часов реального времени: время берётся из браузера оператора при подключении.</p>
+      <div class="actions"><button class="btn" id="btn-time">Синхронизировать с этим устройством</button></div>
+    </article>
+  </section>
+</main>
+<div id="toast" aria-live="polite"></div>
+<script src="/app.js"></script>
+</body>
+</html>

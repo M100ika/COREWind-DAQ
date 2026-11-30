@@ -8,27 +8,40 @@ Information and data acquisition system for gearbox efficiency testing.
 
 **Acquisition:** ESP32-S3 N16R8 captures raw pulse counts/frequencies and temperature. Signal conditioning is provisionally based on 2 × LM393 dual comparators (not galvanically isolated). Sensor analog/pulse electrical characteristics and calibration must be verified before operation.
 
-**Network and storage:** Raspberry Pi provides an offline Wi-Fi access point, measurement receiver/server, web GUI, and persistent CSV archive on the **Pi microSD**. ESP32 joins Pi's Wi-Fi as a client. No ESP32 microSD module is used in this phase.
+**Network and storage (target):** Raspberry Pi provides an offline Wi-Fi access point, measurement receiver/server, web GUI, and persistent CSV archive on the **Pi microSD**. ESP32 joins Pi's Wi-Fi as a client.
+
+**Current phase — standalone ESP32:** until the Pi is installed, the ESP32 runs its own Wi-Fi access point (`COREWind-DAQ`, http://192.168.4.1), serves the web GUI and API, records sessions as CSV on its own microSD module (GPIO39–42), and shows status on an I2C display (GPIO21/47). See [firmware/README.md](firmware/README.md).
 
 **User interface:** Live measurements, experiments (4 gearboxes × 9 regimes), sensor calibration, diagnostics, and archival downloads.
 
-## Planned repository layout
+## Repository layout
 
 ```text
-firmware/           ESP32-S3 PlatformIO firmware
-server/             Raspberry Pi Python backend
-web/                Local, responsive web GUI
+firmware/           ESP32-S3 PlatformIO firmware (implemented: standalone mode, embedded web GUI)
+server/             Raspberry Pi Python backend (planned)
 docs/               Hardware, protocol, calibration, deployment
-tests/              Simulator and automated tests
-.github/workflows/  Continuous integration
+.github/workflows/  Continuous integration (firmware build + host unit tests)
+```
+
+Quick start:
+
+```bash
+cd firmware
+cp include/secrets.example.h include/secrets.h   # set passwords
+pio run -e esp32s3 -t upload --upload-port /dev/ttyACM0
+pio test -e native
 ```
 
 ## Documentation
 
 - [Hardware: wiring, power, signal conditioning, ESP32-S3 pinout](docs/hardware.md) (Russian; draft, not verified on hardware)
+- [Firmware: build, flash, operation, verification status](firmware/README.md) (Russian)
+- [Protocol: HTTP API, record fields, statuses, CSV/event/metadata files](docs/protocol.md) (Russian)
 
 ## Status
 
-Specification initialized. Firmware, server, GUI and hardware tests are **not yet implemented or verified**. Do not interpret illustrations or example readings as validated measurements.
+- **Firmware (standalone mode): implemented.** Verified on the ESP32-S3 board without sensors: pulse counting via internal test signals, Wi-Fi AP and HTTP API (33/33 end-to-end checks). microSD, display, DS18B20, ZJ sensors and the LM393 board are **not yet verified** — see the status table in [firmware/README.md](firmware/README.md#статус-проверки).
+- Raspberry Pi server and ESP→Pi uplink: not started.
+- No calibration exists: torque, power and efficiency are reported as `UNCALIBRATED` until an operator saves one. Do not interpret illustrations or example readings as validated measurements.
 
 Project URL: https://github.com/M100ika/COREWind-DAQ

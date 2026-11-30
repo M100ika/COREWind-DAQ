@@ -1,0 +1,7 @@
+{
+  "name": "daq_core",
+  "version": "0.1.0",
+  "description": "Hardware-independent COREWind DAQ core: record types, derived values, CSV schema, validation",
+  "frameworks": "*",
+  "platforms": "*"
+}

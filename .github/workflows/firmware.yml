@@ -1,0 +1,38 @@
+name: firmware
+
+on:
+  push:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+  pull_request:
+    paths: ["firmware/**", ".github/workflows/firmware.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.platformio
+            firmware/.pio/libdeps
+          key: pio-${{ runner.os }}-${{ hashFiles('firmware/platformio.ini') }}
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio==6.1.19
+      - name: Host unit tests (lib/daq_core)
+        run: pio test -e native
+      - name: Build firmware (placeholder secrets from secrets.example.h)
+        run: pio run -e esp32s3
+      - name: Build self-test firmware
+        run: pio run -e esp32s3_selftest
+      - name: Check web GUI JavaScript syntax
+        run: node --check web/app.js
