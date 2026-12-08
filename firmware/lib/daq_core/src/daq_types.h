@@ -21,6 +21,8 @@ enum class PulseStatus : uint8_t {
   kNoSignal,    // torque carrier absent (0 Hz is never a valid torque frequency)
   kNoPulses,    // speed: no pulses -> shaft stopped OR sensor disconnected (ambiguous)
   kCounterGap,  // acquisition poll gap too long; counter wrap may have been missed
+  kOutOfBand,   // pulses counted, but the frequency is outside the sensor's physical band
+                // (noise, overload or miswiring); raw counts are still recorded
 };
 
 enum class TempStatus : uint8_t {
@@ -38,7 +40,7 @@ enum class ValueStatus : uint8_t {
   kUncalibrated,   // no valid calibration for this sensor
   kOutOfRange,     // input frequency outside the calibrated range
   kBelowMinPower,  // efficiency: input power too small to be meaningful
-  kImplausible,    // efficiency outside physically plausible bounds
+  kImplausible,    // efficiency outside plausible bounds, or input channel OUT_OF_BAND
 };
 
 const char* toString(PulseStatus s);

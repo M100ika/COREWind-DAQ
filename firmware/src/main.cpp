@@ -12,6 +12,7 @@
 #include "display.h"
 #include "live_store.h"
 #include "net.h"
+#include "pulse_counter.h"
 #include "secrets_loader.h"
 #include "session.h"
 #include "storage.h"
@@ -47,13 +48,16 @@ void logStatusLine() {
   const storage::Status st = storage::status();
   const net::Info ni = net::info();
   if (have) {
+    uint8_t lvl[daq::kPulseChannels];
+    pulse::levels(lvl);
     Serial.printf(
-        "[status] seq=%lu win=%.1fms f=[%.0f %.0f %.0f %.0f]Hz st=[%s %s %s %s] "
+        "[status] seq=%lu win=%.1fms f=[%.0f %.0f %.0f %.0f]Hz st=[%s %s %s %s] lvl=[%u%u%u%u] "
         "T=[%s %s] sd=%d pend=%u rec=%d clients=%d heap=%u\n",
         static_cast<unsigned long>(rx.rec.seq), rx.rec.window_us / 1000.0,
         rx.rec.freq_hz[0], rx.rec.freq_hz[1], rx.rec.freq_hz[2], rx.rec.freq_hz[3],
         daq::toString(rx.rec.pulse_status[0]), daq::toString(rx.rec.pulse_status[1]),
         daq::toString(rx.rec.pulse_status[2]), daq::toString(rx.rec.pulse_status[3]),
+        lvl[0], lvl[1], lvl[2], lvl[3],
         daq::toString(rx.rec.temp_status[0]), daq::toString(rx.rec.temp_status[1]),
         st.sd_mounted, static_cast<unsigned>(st.pending), session::get().active, ni.ap_clients,
         ESP.getFreeHeap());

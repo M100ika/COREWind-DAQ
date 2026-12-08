@@ -8,6 +8,7 @@
 #include "display.h"
 #include "live_store.h"
 #include "net.h"
+#include "pulse_counter.h"
 #include "sd_card.h"
 #include "secrets_loader.h"
 #include "storage.h"
@@ -266,6 +267,17 @@ void status(JsonObject root) {
   acq["nominal_window_ms"] = cfg::kPollPeriodMs * cfg::kPollsPerRecord;
   JsonObject pins = acq["pins"].to<JsonObject>();
   for (int i = 0; i < daq::kPulseChannels; ++i) pins[daq::pulseChannelName(i)] = cfg::kPinPulse[i];
+  uint8_t lvl[daq::kPulseChannels];
+  pulse::levels(lvl);
+  JsonObject lv = acq["pin_level"].to<JsonObject>();
+  for (int i = 0; i < daq::kPulseChannels; ++i) lv[daq::pulseChannelName(i)] = lvl[i];
+  JsonObject bands = acq["bands_hz"].to<JsonObject>();
+  JsonArray tb = bands["torque"].to<JsonArray>();
+  tb.add(cfg::kTorqueBand.min_hz);
+  tb.add(cfg::kTorqueBand.max_hz);
+  JsonArray sb = bands["speed"].to<JsonArray>();
+  sb.add(cfg::kSpeedBand.min_hz);
+  sb.add(cfg::kSpeedBand.max_hz);
   daq::RecordEx rx;
   if (live::latest(rx)) putRecord(acq["latest"].to<JsonObject>(), rx);
 

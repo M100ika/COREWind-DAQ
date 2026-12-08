@@ -1,6 +1,7 @@
 #include "pulse_counter.h"
 
 #include <Arduino.h>
+#include <driver/gpio.h>
 #include <driver/pcnt.h>
 #include <esp_timer.h>
 #include <soc/gpio_periph.h>
@@ -90,6 +91,12 @@ Totals poll() {
   }
   g_totals.t_us = (t0 + t1) / 2;
   return g_totals;
+}
+
+void levels(uint8_t out[daq::kPulseChannels]) {
+  for (int i = 0; i < daq::kPulseChannels; ++i) {
+    out[i] = static_cast<uint8_t>(gpio_get_level(static_cast<gpio_num_t>(cfg::kPinPulse[i])));
+  }
 }
 
 }  // namespace pulse

@@ -18,4 +18,8 @@ bool begin();
 // accumulates them. Must be called at least every ~1.5 s at 20 kHz.
 Totals poll();
 
+// Instantaneous logic level of each pulse input (0/1). Useful when a channel
+// has no pulses: tells a stuck-low from a stuck-high conditioner output.
+void levels(uint8_t out[daq::kPulseChannels]);
+
 }  // namespace pulse

@@ -8,6 +8,7 @@ const char* toString(PulseStatus s) {
     case PulseStatus::kNoSignal: return "NO_SIGNAL";
     case PulseStatus::kNoPulses: return "NO_PULSES";
     case PulseStatus::kCounterGap: return "COUNTER_GAP";
+    case PulseStatus::kOutOfBand: return "OUT_OF_BAND";
   }
   return "UNKNOWN";
 }

@@ -56,11 +56,43 @@ static void test_frequency() {
   TEST_ASSERT_EQUAL_FLOAT(0.0f, frequencyHz(100, 0));
 }
 
+// ZJ-2000AF bands: torque 2.5..17.5 kHz, speed up to 4.5 kHz (150 % of the scale).
+static const PulseBand kTq = {2500.0f, 17500.0f};
+static const PulseBand kSp = {0.0f, 4500.0f};
+
 static void test_classify_pulse() {
-  TEST_ASSERT_EQUAL(PulseStatus::kOk, classifyPulse(true, 10, 10000, 500000));
-  TEST_ASSERT_EQUAL(PulseStatus::kNoSignal, classifyPulse(true, 0, 10000, 500000));
-  TEST_ASSERT_EQUAL(PulseStatus::kNoPulses, classifyPulse(false, 0, 10000, 500000));
-  TEST_ASSERT_EQUAL(PulseStatus::kCounterGap, classifyPulse(true, 10, 600000, 500000));
+  TEST_ASSERT_EQUAL(PulseStatus::kOk, classifyPulse(true, 10032, 10032.0f, kTq, 10000, 500000));
+  TEST_ASSERT_EQUAL(PulseStatus::kNoSignal, classifyPulse(true, 0, 0.0f, kTq, 10000, 500000));
+  TEST_ASSERT_EQUAL(PulseStatus::kNoPulses, classifyPulse(false, 0, 0.0f, kSp, 10000, 500000));
+  TEST_ASSERT_EQUAL(PulseStatus::kOk, classifyPulse(false, 1500, 1500.0f, kSp, 10000, 500000));
+  TEST_ASSERT_EQUAL(PulseStatus::kCounterGap,
+                    classifyPulse(true, 10032, 10032.0f, kTq, 600000, 500000));
+}
+
+static void test_classify_out_of_band() {
+  // Noise on an unconnected torque input (observed 9..374 Hz) is not a carrier.
+  TEST_ASSERT_EQUAL(PulseStatus::kOutOfBand, classifyPulse(true, 92, 92.0f, kTq, 10000, 500000));
+  TEST_ASSERT_EQUAL(PulseStatus::kOutOfBand,
+                    classifyPulse(true, 18000, 18000.0f, kTq, 10000, 500000));
+  // Torque carrier wired to a speed input (observed 10031 Hz) is not a speed.
+  TEST_ASSERT_EQUAL(PulseStatus::kOutOfBand,
+                    classifyPulse(false, 10031, 10031.0f, kSp, 10000, 500000));
+  // Band edges are inclusive.
+  TEST_ASSERT_EQUAL(PulseStatus::kOk, classifyPulse(true, 2500, 2500.0f, kTq, 10000, 500000));
+  TEST_ASSERT_EQUAL(PulseStatus::kOk, classifyPulse(false, 4500, 4500.0f, kSp, 10000, 500000));
+  // A poll gap wins: the counts themselves are unreliable.
+  TEST_ASSERT_EQUAL(PulseStatus::kCounterGap,
+                    classifyPulse(true, 92, 92.0f, kTq, 600000, 500000));
+}
+
+static void test_derived_out_of_band() {
+  Record r = okRecord(10032, 10031, 10000, 300);
+  r.pulse_status[kSpeed1] = PulseStatus::kOutOfBand;
+  r.pulse_status[kTorque2] = PulseStatus::kOutOfBand;
+  SensorCal c = cal(0.4, 10000);
+  TEST_ASSERT_EQUAL(ValueStatus::kImplausible, computeRpm(r, 0, c).st);
+  TEST_ASSERT_EQUAL(ValueStatus::kImplausible, computeTorque(r, 1, c).st);
+  TEST_ASSERT_TRUE(computeTorque(r, 0, c).ok());
 }
 
 // ---- derived values ----
@@ -250,6 +282,7 @@ static void test_rom_hex() {
 
 static void test_status_strings() {
   TEST_ASSERT_EQUAL_STRING("NO_SIGNAL", toString(PulseStatus::kNoSignal));
+  TEST_ASSERT_EQUAL_STRING("OUT_OF_BAND", toString(PulseStatus::kOutOfBand));
   TEST_ASSERT_EQUAL_STRING("UNMAPPED", toString(TempStatus::kUnmapped));
   TEST_ASSERT_EQUAL_STRING("UNCALIBRATED", toString(ValueStatus::kUncalibrated));
   TEST_ASSERT_EQUAL_STRING("speed_2", pulseChannelName(kSpeed2));
@@ -284,5 +317,7 @@ int main() {
   RUN_TEST(test_free_text);
   RUN_TEST(test_rom_hex);
   RUN_TEST(test_status_strings);
+  RUN_TEST(test_classify_out_of_band);
+  RUN_TEST(test_derived_out_of_band);
   return UNITY_END();
 }

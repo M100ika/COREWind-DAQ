@@ -34,7 +34,9 @@ daq::RecordEx buildRecord(uint32_t seq, const pulse::Totals& prev, const pulse::
     r.freq_hz[i] = daq::frequencyHz(r.counts[i], r.window_us);
     const bool is_torque = (i == daq::kTorque1 || i == daq::kTorque2);
     r.pulse_status[i] =
-        daq::classifyPulse(is_torque, r.counts[i], max_gap_us, cfg::kPollGapLimitUs);
+        daq::classifyPulse(is_torque, r.counts[i], r.freq_hz[i],
+                           is_torque ? cfg::kTorqueBand : cfg::kSpeedBand, max_gap_us,
+                           cfg::kPollGapLimitUs);
   }
   temps::latest(r.temp_c, r.temp_status);
 

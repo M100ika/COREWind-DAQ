@@ -112,6 +112,8 @@ void sensorLine(char* out, size_t n, const daq::RecordEx& rx, int s) {
   char rpm[12];
   if (rx.rec.pulse_status[ti] == daq::PulseStatus::kOk) {
     snprintf(f, sizeof(f), "%5.0fHz", static_cast<double>(rx.rec.freq_hz[ti]));
+  } else if (rx.rec.pulse_status[ti] == daq::PulseStatus::kOutOfBand) {
+    snprintf(f, sizeof(f), " RANGE ");  // pulses, but not a plausible carrier
   } else {
     snprintf(f, sizeof(f), " NOSIG ");
   }

@@ -11,6 +11,7 @@
     NO_SIGNAL: 'нет сигнала',
     NO_PULSES: 'нет импульсов (стоп или обрыв)',
     COUNTER_GAP: 'пропуск опроса счётчика',
+    OUT_OF_BAND: 'частота вне диапазона датчика (помеха или ошибка подключения)',
     MISSING: 'датчик не найден',
     ERROR: 'ошибка чтения',
     STALE: 'данные устарели',
@@ -21,7 +22,7 @@
     IMPLAUSIBLE: 'неправдоподобное значение',
     NO_DATA: 'нет данных',
   };
-  const BAD_STATUS = new Set(['NO_SIGNAL', 'COUNTER_GAP', 'MISSING', 'ERROR', 'STALE', 'NO_DATA']);
+  const BAD_STATUS = new Set(['NO_SIGNAL', 'COUNTER_GAP', 'OUT_OF_BAND', 'IMPLAUSIBLE', 'MISSING', 'ERROR', 'STALE', 'NO_DATA']);
 
   const $ = (id) => document.getElementById(id);
   const state = {
@@ -221,7 +222,9 @@
   function setVal(id, v, unit, digits, st) {
     const dd = $(id);
     const ok = st === 'OK' && isNum(v);
-    dd.replaceChildren(el('span', { className: 'num' }, ok ? fmt(v, digits) : '—'), el('span', { className: 'unit' }, unit));
+    // OUT_OF_BAND: the measured raw frequency is shown, but marked invalid.
+    const raw = st === 'OUT_OF_BAND' && isNum(v);
+    dd.replaceChildren(el('span', { className: 'num' }, ok || raw ? fmt(v, digits) : '—'), el('span', { className: 'unit' }, unit));
     dd.classList.toggle('invalid', !ok);
     if (!ok && st) dd.append(el('span', { className: 'st' + (BAD_STATUS.has(st) ? ' bad' : '') }, STATUS_RU[st] || st));
   }
@@ -554,7 +557,8 @@
   function renderDiag(d) {
     const a = d.acquisition, lt = a.latest;
     const chanRows = lt ? ['torque_1', 'speed_1', 'torque_2', 'speed_2'].map((c) =>
-      [`${c} (GPIO${a.pins[c]})`, `${lt.counts[c]} имп · ${fmt(lt.frequency_hz[c], 2)} Гц · ${lt.status[c]}`]) : [['—', 'нет данных']];
+      [`${c} (GPIO${a.pins[c]})`, `${lt.counts[c]} имп · ${fmt(lt.frequency_hz[c], 2)} Гц · ${lt.status[c]}` +
+        (a.pin_level ? ` · уровень входа ${a.pin_level[c]}` : '')]) : [['—', 'нет данных']];
     const t = d.temperature;
     const st = d.storage, n = d.network;
     $('diag').replaceChildren(

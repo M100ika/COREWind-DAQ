@@ -11,18 +11,23 @@ Value make(double v, ValueStatus st) {
   return out;
 }
 
+// Status of a derived value whose input channel is not OK.
+ValueStatus inputStatus(PulseStatus st) {
+  return st == PulseStatus::kOutOfBand ? ValueStatus::kImplausible : ValueStatus::kNoSignal;
+}
+
 }  // namespace
 
 Value computeRpm(const Record& r, int sensor, const SensorCal& cal) {
   const int idx = speedIdx(sensor);
-  if (r.pulse_status[idx] != PulseStatus::kOk) return make(0.0, ValueStatus::kNoSignal);
+  if (r.pulse_status[idx] != PulseStatus::kOk) return make(0.0, inputStatus(r.pulse_status[idx]));
   if (!(cal.ppr > 0.0)) return make(0.0, ValueStatus::kUncalibrated);
   return make(60.0 * static_cast<double>(r.freq_hz[idx]) / cal.ppr, ValueStatus::kOk);
 }
 
 Value computeTorque(const Record& r, int sensor, const SensorCal& cal) {
   const int idx = torqueIdx(sensor);
-  if (r.pulse_status[idx] != PulseStatus::kOk) return make(0.0, ValueStatus::kNoSignal);
+  if (r.pulse_status[idx] != PulseStatus::kOk) return make(0.0, inputStatus(r.pulse_status[idx]));
   if (!cal.torque_valid || cal.k_nm_per_hz == 0.0) return make(0.0, ValueStatus::kUncalibrated);
   const double f = r.freq_hz[idx];
   const double m = cal.k_nm_per_hz * (f - cal.f0_hz);

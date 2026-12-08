@@ -21,12 +21,21 @@ inline float frequencyHz(uint32_t counts, uint32_t window_us) {
   return static_cast<float>(static_cast<double>(counts) * 1e6 / static_cast<double>(window_us));
 }
 
+// Frequencies a connected, working sensor can produce (inclusive).
+struct PulseBand {
+  float min_hz;
+  float max_hz;
+};
+
 // Classifies one pulse channel for one window. A poll gap longer than
-// gap_limit_us means a counter wrap could have been missed.
-inline PulseStatus classifyPulse(bool is_torque, uint32_t counts, uint32_t max_gap_us,
+// gap_limit_us means a counter wrap could have been missed. Pulses outside the
+// band are reported, never silently accepted or dropped.
+inline PulseStatus classifyPulse(bool is_torque, uint32_t counts, float freq_hz,
+                                 const PulseBand& band, uint32_t max_gap_us,
                                  uint32_t gap_limit_us) {
   if (max_gap_us > gap_limit_us) return PulseStatus::kCounterGap;
   if (counts == 0) return is_torque ? PulseStatus::kNoSignal : PulseStatus::kNoPulses;
+  if (freq_hz < band.min_hz || freq_hz > band.max_hz) return PulseStatus::kOutOfBand;
   return PulseStatus::kOk;
 }
 

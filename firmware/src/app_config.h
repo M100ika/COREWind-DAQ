@@ -4,6 +4,8 @@
 
 #include <cstdint>
 
+#include "pulse_math.h"
+
 namespace cfg {
 
 // Pulse inputs (via LM393 conditioning, 0/3.3 V). Order matches daq::PulseIdx.
@@ -11,7 +13,7 @@ namespace cfg {
 // SELF-TEST BUILD ONLY: the board generates its own square waves on GPIO11..14
 // (must be unconnected) and counts them. Never use with sensors attached.
 constexpr int kPinPulse[4] = {11, 12, 13, 14};
-constexpr uint32_t kSelftestHz[4] = {20260, 1500, 20250, 300};
+constexpr uint32_t kSelftestHz[4] = {10260, 1500, 10250, 300};  // inside the bands below
 #else
 constexpr int kPinPulse[4] = {4, 5, 6, 7};  // ZJ1 torque, ZJ1 speed, ZJ2 torque, ZJ2 speed
 #endif
@@ -40,6 +42,13 @@ constexpr uint32_t kPollsPerRecord = 100;       // 100 * 10 ms = nominal 1 s win
 constexpr uint32_t kPollGapLimitUs = 500000;    // longer gap -> COUNTER_GAP status
 constexpr int16_t kPcntHighLimit = 32767;
 constexpr uint16_t kPcntFilterApbCycles = 100;  // 1.25 us glitch filter at 80 MHz APB
+
+// Physical bands of the ZJ-2000AF (nameplate/series data):
+// torque 5 / 10 / 15 kHz at -2000 / 0 / +2000 N*m, 150 % overload -> 2.5..17.5 kHz;
+// speed 0..3000 rpm at 60 PPR -> <= 3000 Hz, 150 % -> 4.5 kHz.
+// Pulses outside the band get status OUT_OF_BAND (raw counts are still recorded).
+constexpr daq::PulseBand kTorqueBand = {2500.0f, 17500.0f};
+constexpr daq::PulseBand kSpeedBand = {0.0f, 4500.0f};
 
 // Temperature
 constexpr uint32_t kTempPeriodMs = 1000;
