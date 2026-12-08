@@ -42,7 +42,7 @@ pio test -e native
 ## Status
 
 - **Signal-conditioning board:** single-layer PCB milled on an LPKF machine and assembled.
-- **Firmware (standalone mode): implemented.** Verified on the test bench (2026-12-08): ZJ1 torque channel (~10.03 kHz at zero load), both DS18B20 probes, Wi-Fi AP and web GUI with two clients. ZJ1 speed channel, ZJ2, microSD and display are **not yet verified** — see the status table in [firmware/README.md](firmware/README.md#статус-проверки).
+- **Firmware (standalone mode): implemented.** Verified on the test bench (2026-12-08): ZJ1 torque channel (~10.03 kHz at zero load), both DS18B20 probes, microSD session recording and download (32 GB SDHC), Wi-Fi AP and web GUI with two clients. ZJ1 speed channel, ZJ2 and the display are **not yet verified** — see the status table in [firmware/README.md](firmware/README.md#статус-проверки).
 - Raspberry Pi server and ESP→Pi uplink: not started.
 - No calibration exists: torque, power and efficiency are reported as `UNCALIBRATED` until an operator saves one. Do not interpret illustrations or example readings as validated measurements.
 
